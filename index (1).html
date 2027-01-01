@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Makar Sankranti: The Great Harvest Festival</title>
+<meta name="claude:search" content="An animated educational film about the Makar Sankranti harvest festival with chapter buttons and three clickable quizzes. Press play, pick a chapter, and tap an answer when a quiz appears.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1a0d14;color:#fff7e6;font:16px/1.4 system-ui,sans-serif;text-align:center}
+#wrap{max-width:1100px;margin:auto;padding:10px}
+#stage{position:relative;aspect-ratio:16/9;background:#000;container-type:inline-size}
+video{width:100%;height:100%;display:block}
+#quiz,#slot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;background:#26101cf5;padding:3cqw}
+#slot video{position:absolute;inset:0;background:#000}
+h2{margin:0;font-size:max(16px,3.6cqw)}#opts{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqw;width:86%}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 14px;background:#fff7e6;color:#26101c;cursor:pointer}
+#opts button{font-size:max(14px,2.8cqw);padding:2cqw}
+button.no{background:#cd3737;color:#fff;animation:shake .4s}button.ok{background:#28a046;color:#fff;animation:pop .6s}
+#msg{min-height:1.4em;font-size:max(15px,3cqw);color:#ffcc40}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#seek{width:100%;margin-top:10px}
+.c{position:absolute;width:9px;height:14px;top:-20px;animation:fall 1.6s ease-in forwards}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes pop{50%{transform:scale(1.1)}}@keyframes fall{to{transform:translateY(60cqw) rotate(700deg)}}
+</style></head><body><div id="wrap">
+<div id="stage">
+<video id="v" src="film.mp4" playsinline preload="auto"></video>
+<div id="quiz"><h2 id="q"></h2><div id="opts"></div><div id="msg" aria-live="polite"></div></div>
+<div id="slot"><h2>Our Student Video</h2><label>Choose your video file: <input type="file" id="file" accept="video/*"></label><button id="skip">Continue without it</button></div>
+</div>
+<input type="range" id="seek" min="0" max="390.6" step="0.1" value="0" aria-label="Position in film">
+<div class="bar"><button id="play">▶ Play</button><button id="full">⛶ Full screen</button></div>
+<div class="bar" id="menu"></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),v=$('v');
+const chapters=[['Start',0],['Meet Sankranti',22.8],['Maharashtra',103.57],['Gujarat',131.67],['Tamil Nadu',164.87],['Punjab',223.43],['Many Names',254.97],['Quiz',288.4],['Finale',371.37]];
+const Q=[
+{s:288.4,show:4.71,up:17.11,rev:19.51,q:'What are kites called in Gujarat?',o:['Phirki','Patang','Diya','Rangoli'],a:1},
+{s:312.4,show:3.92,up:16.32,rev:18.72,q:'Which day of Pongal honours cattle?',o:['Bhogi','Thai Pongal','Kaanum Pongal','Mattu Pongal'],a:3},
+{s:335.93,show:3.86,up:16.26,rev:18.66,q:'Which state celebrates Lohri?',o:['Punjab','Gujarat','Tamil Nadu','Maharashtra'],a:0}];
+let cur=null,done=new Set(),slotDone=false,mine=null;
+const play=()=>v.play().catch(()=>{});
+function close(){cur=null;$('quiz').style.display='none'}
+function open(i){cur=i;const x=Q[i];$('q').textContent=x.q;$('msg').textContent='';$('opts').innerHTML='';
+ x.o.forEach((t,j)=>{const b=document.createElement('button');b.textContent='ABCD'[j]+'.  '+t;b.onclick=()=>answer(j,b);$('opts').append(b)});
+ $('quiz').style.display='flex'}
+function answer(j,b){if(done.has(cur))return;const x=Q[cur];
+ if(j!==x.a){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('msg').textContent='Not that one. Try again!';return}
+ const i=cur;done.add(i);b.classList.add('ok');$('msg').textContent='Correct! Shabash!';v.pause();
+ for(let k=0;k<60;k++){const c=document.createElement('i');c.className='c';c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*.5}s`;$('quiz').append(c);setTimeout(()=>c.remove(),2300)}
+ setTimeout(()=>{if(cur!==i)return;close();v.currentTime=x.s+x.rev;play()},1800)}
+function hideSlot(){$('slot').style.display='none';if(mine){mine.remove();mine=null}}
+function goOn(){slotDone=true;hideSlot();v.currentTime=371.4;play()}
+$('skip').onclick=goOn;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;mine=document.createElement('video');mine.src=URL.createObjectURL(f);mine.controls=true;mine.onended=goOn;$('slot').append(mine);mine.play().catch(()=>{});e.target.value=''};
+function tick(){const t=v.currentTime;$('seek').value=t;
+ const i=Q.findIndex((x,k)=>!done.has(k)&&t>=x.s+x.show&&t<x.s+x.rev);
+ if(i>=0){if(cur!==i)open(i);const left=Math.ceil(Q[i].s+Q[i].up-t);
+  if(left<=0&&!v.paused){v.pause()}
+  if(!$('msg').textContent.startsWith('Not'))$('msg').textContent=left>0?(left<=10?'Time: '+left:'Get ready…'):'Choose your answer to continue'}
+ else if(cur!==null&&!done.has(cur))close();
+ if(t>=362&&t<371&&!slotDone){if(!v.paused){v.pause();$('slot').style.display='flex'}}
+ requestAnimationFrame(tick)}
+function jump(t){close();hideSlot();done=new Set(Q.map((x,k)=>k).filter(k=>Q[k].s+Q[k].rev<=t));slotDone=t>=371;v.currentTime=t}
+chapters.forEach(([n,t])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{jump(t);play()};$('menu').append(b)});
+$('seek').oninput=e=>jump(+e.target.value);
+$('play').onclick=()=>{if(cur!==null&&v.currentTime>=Q[cur].s+Q[cur].up-.2)return;if(v.paused){hideSlot();play()}else v.pause()};
+v.onplay=()=>$('play').textContent='❚❚ Pause';v.onpause=()=>$('play').textContent='▶ Play';
+$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen())?.catch(()=>{})};
+tick();
+</script></body></html>
